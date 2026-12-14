@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Stock Movement | Mini Inventory{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3">Record Stock Movement</h1>
+                <p class="text-secondary">Use Stock IN to add stock or Stock OUT to record stock leaving inventory.</p>
+                {% if not products %}
+                    <div class="alert alert-info">Add a product before recording a stock movement.</div>
+                {% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="product">Product</label>
+                        <select class="form-select" id="product" name="product" required>
+                            <option value="">Select product</option>
+                            {% for product in products %}
+                                <option value="{{ product.pk }}" {% if values.product == product.pk|stringformat:'s' %}selected{% endif %}>{{ product.sku }} - {{ product.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.product %}<div class="text-danger small mt-1">{{ errors.product }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="movement_type">Movement type</label>
+                        <select class="form-select" id="movement_type" name="movement_type" required>
+                            <option value="">Select movement</option>
+                            <option value="IN" {% if values.movement_type == 'IN' %}selected{% endif %}>Stock IN</option>
+                            <option value="OUT" {% if values.movement_type == 'OUT' %}selected{% endif %}>Stock OUT</option>
+                        </select>
+                        {% if errors.movement_type %}<div class="text-danger small mt-1">{{ errors.movement_type }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="quantity">Quantity</label>
+                        <input class="form-control" id="quantity" name="quantity" type="number" min="1" value="{{ values.quantity }}" required>
+                        {% if errors.quantity %}<div class="text-danger small mt-1">{{ errors.quantity }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="reference_note">Reference note</label>
+                        <input class="form-control" id="reference_note" name="reference_note" value="{{ values.reference_note }}" maxlength="200" placeholder="Optional note">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save Movement</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'ledger' %}">View Ledger</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

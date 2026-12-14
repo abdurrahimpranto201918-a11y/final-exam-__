@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Movement Ledger | Mini Inventory{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Movement Ledger</h1>
+        <p class="text-secondary mb-0">A history of all stock changes, newest first.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'stock_movement' %}">Record Movement</a>
+</div>
+
+<div class="btn-group mb-3" role="group" aria-label="Filter movements">
+    <a class="btn {% if not selected_type %}btn-dark{% else %}btn-outline-dark{% endif %}" href="{% url 'ledger' %}">All</a>
+    <a class="btn {% if selected_type == 'IN' %}btn-success{% else %}btn-outline-success{% endif %}" href="{% url 'ledger' %}?type=IN">Stock IN</a>
+    <a class="btn {% if selected_type == 'OUT' %}btn-danger{% else %}btn-outline-danger{% endif %}" href="{% url 'ledger' %}?type=OUT">Stock OUT</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr>
+                <th>Timestamp</th><th>SKU</th><th>Product</th><th>Movement</th><th>Quantity</th><th>Reference note</th>
+            </tr></thead>
+            <tbody>
+                {% for movement in movements %}
+                    <tr>
+                        <td>{{ movement.created_at|date:'Y-m-d H:i' }}</td>
+                        <td>{{ movement.product.sku }}</td>
+                        <td><a href="{% url 'product_detail' movement.product.pk %}">{{ movement.product.name }}</a></td>
+                        <td>
+                            {% if movement.movement_type == 'IN' %}
+                                <span class="badge text-bg-success">IN</span>
+                            {% else %}
+                                <span class="badge text-bg-danger">OUT</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ movement.quantity }}</td>
+                        <td>{{ movement.reference_note|default:'-' }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td class="text-center text-secondary py-4" colspan="6">No stock movements found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
